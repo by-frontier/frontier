@@ -1,0 +1,34 @@
+name: Build FRONTIER APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Raspakuj projekat
+        run: unzip -o FRONTIER-Launcher.zip -d workdir
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: workdir/FRONTIER-Launcher
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FRONTIER-Launcher-APK
+          path: workdir/FRONTIER-Launcher/app/build/outputs/apk/debug/app-debug.apk
